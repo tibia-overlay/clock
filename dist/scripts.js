@@ -21,21 +21,7 @@ fontSelect.addEventListener("change", updatePreview);
 colorInput.addEventListener("input", updatePreview);
 iconInput.addEventListener("change", updatePreview);
 
-async function listSystemFonts() {
-    if (!("queryLocalFonts" in window)) {
-        console.log("Font Access API not supported.");
-        return [];
-    }
-
-    const fonts = await window.queryLocalFonts();
-    return fonts.map(f => f.fullName);
-}
-
-
-
 window.addEventListener("DOMContentLoaded", () => {
-    listSystemFonts().then(console.log);
-
     const finalUrlField = document.getElementById("finalUrl");
     if (finalUrlField && !finalUrlField.value.trim()) {
         finalUrlField.value = window.location.origin + "/clock/overlay.html";
