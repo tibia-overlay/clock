@@ -1,0 +1,127 @@
+<html>
+<head>
+  <style>
+    body {
+      background-color: transparent;
+      margin: 0px;
+      padding: 0px;
+      overflow: hidden;
+      font-weight: bold;
+    }
+
+    .container {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      color: #FFFFFF;
+      justify-content: center;
+    }
+
+    #tibiaClock {
+      font-size: 70vh;
+    }
+
+    .sun {
+      font-size: 60vh;
+      color: #ffA500;
+    }
+
+    .sun::after {
+      content: "\2600";
+    }
+
+    .moon {
+      font-size: 60vh;
+      color: #ffA500;
+    }
+
+    .moon::after {
+      content: "\263D";
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="container">
+    <div id="tibiaClock">
+      Loading Tibia clock...
+    </div>
+    <div class="" id="icon"></div>
+  </div>
+  <script>
+
+    var clock = document.getElementById("tibiaClock");
+    var icon = document.getElementById("icon");
+
+    function getTibiaTime(date = new Date()) {
+      // Include milliseconds for millisecond precision
+      const totalRealSeconds =
+        date.getMinutes() * 60 +
+        date.getSeconds();
+
+      // 1 Tibia minute = 2.5 real seconds
+      const tibiaMinutesTotal = Math.floor(totalRealSeconds / 2.5); // 0–1439
+
+      // Convert to HH:MM
+      const tibiaHour = Math.floor(tibiaMinutesTotal / 60) % 24;
+      const tibiaMinute = tibiaMinutesTotal % 60;
+
+      return {
+        hour: tibiaHour,
+        minute: tibiaMinute,
+        isDay: tibiaHour >= 6 && tibiaHour < 18
+      };
+    }
+
+    function updateTibiaClock() {
+      const tibia = getTibiaTime();
+      const hh = tibia.hour.toString().padStart(2, "0");
+      const mm = tibia.minute.toString().padStart(2, "0");
+
+      clock.textContent = `${hh}:${mm}`;
+
+      if (tibia.isDay) {
+        icon.classList.remove("moon");
+        icon.classList.add("sun");
+      } else {
+        icon.classList.remove("sun");
+        icon.classList.add("moon");
+      }
+    }
+
+    // Initial update
+    updateTibiaClock();
+    setInterval(updateTibiaClock, 100);
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchParams = new URLSearchParams(window.location.search);
+
+      // Icon
+      if (searchParams.has("icon")) {
+        const icon = Number(searchParams.get("icon"));
+        if (icon === 0) {
+          document.getElementById("icon").classList.add("hidden");
+        }
+      }
+
+      // Color
+      if (searchParams.has("color")) {
+        const color = searchParams.get("color");
+        document.getElementById("container").style.color = color;
+      }
+
+      // Font
+      if (searchParams.has("font")) {
+        const font = searchParams.get("font");
+        document.getElementById("container").style.fontFamily = font;
+      }
+
+    });
+  </script>
+</body>
+</html>
